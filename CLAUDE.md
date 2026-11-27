@@ -32,6 +32,7 @@ working rules belong here; keep them up to date.
 
 **API Tools**
 - Redirects are refused, so headers, bodies and query strings can't leak.
+- Webhook: no checkmark after a press, even on keys that display nothing. A failure flashes the alert.
 - API Toggle: separate On and Off requests; the key never flips itself, it shows what polling reports.
 - Toggle icons: Default, File on disk or Status response only. No picking built-in icons by name.
 - Help starts with "Test with a harmless endpoint first".

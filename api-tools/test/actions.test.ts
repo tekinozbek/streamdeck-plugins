@@ -204,6 +204,7 @@ describe("Webhook", () => {
     webhook.onTitleParametersDidChange({ action: key, payload: { title: "typed" } } as never);
     await webhook.onKeyDown(event(key, s));
     expect(key.setTitle).toHaveBeenCalledTimes(2);
+    expect(key.showOk).not.toHaveBeenCalled(); // the value is the feedback
   });
 
   it("clears the title when the Expression is removed from a key that doesn't poll", async () => {
@@ -215,6 +216,18 @@ describe("Webhook", () => {
     webhook.onDidReceiveSettings(event(key, get()));
     await sleep(AFTER_DEBOUNCE);
     expect(key.setTitle.mock.calls).toEqual([["true"], [""]]);
+  });
+
+  it("flashes nothing on a successful refresh press, only an alert on a failed one", async () => {
+    const webhook = new CallWebhook();
+    const key = fakeKey("n");
+    appear(webhook, key, get());
+    await webhook.onKeyDown(event(key, get()));
+    expect(hits).toEqual(["/data"]);
+    expect(key.showOk).not.toHaveBeenCalled();
+    expect(key.showAlert).not.toHaveBeenCalled();
+    await webhook.onKeyDown(event(key, { ...get(), url: "http://127.0.0.1:1/nothing" }));
+    expect(key.showAlert).toHaveBeenCalledTimes(1);
   });
 
   it("opens the parsed form of a URL", async () => {

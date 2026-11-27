@@ -122,8 +122,8 @@ export class CallWebhook extends SingletonAction<Settings> {
       }
       if (!s.url) return void (await ev.action.showAlert());
       const { ok } = await this.run(ev.action, s, false, false);
-      if (ok) await ev.action.showOk();
-      else await ev.action.showAlert();
+      // No checkmark on success: it would cover the value just refreshed.
+      if (!ok) await ev.action.showAlert();
     } catch (err) {
       streamDeck.logger.error("Key press failed", err);
       await ev.action.showAlert().catch(() => {});

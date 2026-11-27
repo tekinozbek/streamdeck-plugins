@@ -23,7 +23,7 @@ Each press and each poll sends a real request, so test with a harmless endpoint 
   "repeated N times" line when it changes or recovers. Network failures are one line, no stack trace. URLs are logged
   without query string, and headers and bodies are never logged. The plugin keeps its `logs/` folder to about 5 MB.
 - While polling, a request waits at most the longer of 3 s and 3x the poll interval (never more than your Timeout), so a hung API is retried quickly. Key presses use the full Timeout and are not retried automatically; press again to retry.
-- With "Open URL" the key shows no checkmark; the browser opening is the feedback. A failure still flashes the alert.
+- A successful press shows no checkmark, whatever the Behavior. A failure still flashes the alert.
 - URL, headers and body are stored as plain text in the Stream Deck profile and included when you export or share it. Remove tokens first.
 
 ### Expression field
