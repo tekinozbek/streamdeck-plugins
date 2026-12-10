@@ -6,21 +6,18 @@
  *   ={a} + {b}                              math expression (leading "=")
  *   {time.hour}:{pad({time.minute}, 2)}     functions inside a template
  *   {name}[0:5]  {name}[:-1]  {name}[-1]    Python-style index / slice on any value
+ *   ..[?Text=="Package"].Value              JSONPath-style queries wherever a path goes (see query.ts)
  *
  * Hand-written parser, no eval().
  */
 
+import { query, toNum } from "./query";
+
 type Val = unknown;
 
-/** Resolve "a.b[0].c" against parsed JSON. */
+/** Resolve a path or query ("a.b[0].c", "..[?name=='x'].v") against parsed JSON: the first match. */
 export function extract(data: unknown, path: string): Val {
-  const parts = path.replace(/\[(\d+)\]/g, ".$1").split(".").filter(Boolean);
-  let cur: any = data;
-  for (const p of parts) {
-    if (cur === null || cur === undefined) return undefined;
-    cur = Object.prototype.hasOwnProperty.call(Object(cur), p) ? cur[p] : undefined;
-  }
-  return cur;
+  return query(data, path);
 }
 
 function fmt(v: Val): string {
@@ -33,15 +30,6 @@ function fmt(v: Val): string {
 
 /** Remove float noise (0.1+0.2) from computed results only; raw values stay exact. */
 const clean = (n: number) => (Number.isInteger(n) || !Number.isFinite(n) ? n : Number(n.toPrecision(12)));
-
-// Runs on API values, so it must not backtrack: "\d+\.?\d*" would take quadratic time on a long run of digits.
-const NUMERIC = /^\s*[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?\s*$/;
-
-function toNum(v: Val): number {
-  if (typeof v === "number") return v;
-  if (typeof v === "string" && NUMERIC.test(v)) return Number(v);
-  return NaN;
-}
 
 function add(a: Val, b: Val): Val {
   const x = toNum(a), y = toNum(b);
@@ -127,6 +115,19 @@ const FUNCS: Record<string, (...a: Val[]) => Val> = {
   },
 };
 
+/** Index of the "}" that ends a {path} starting at `from`, skipping quoted text (filters may quote "}"). */
+function closingBrace(s: string, from: number): number {
+  let quote = "";
+  for (let j = from; j < s.length; j++) {
+    const ch = s[j];
+    if (quote) {
+      if (ch === quote) quote = "";
+    } else if (ch === '"' || ch === "'") quote = ch;
+    else if (ch === "}") return j;
+  }
+  return -1;
+}
+
 class Parser {
   private i = 0;
   /** `strict` (URL templates): a {path} with no value throws instead of flowing on as "n/a". */
@@ -200,7 +201,7 @@ class Parser {
       return v;
     }
     if (c === "{") {
-      const end = this.s.indexOf("}", this.i);
+      const end = closingBrace(this.s, this.i + 1);
       if (end < 0) throw new Error("Missing }");
       const path = this.s.slice(this.i + 1, end).trim();
       this.i = end + 1;

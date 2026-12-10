@@ -37,6 +37,9 @@ working rules belong here; keep them up to date.
 - Toggle icons: Default, File on disk or Status response only. No picking built-in icons by name.
 - Help starts with "Test with a harmless endpoint first".
 - API Toggle and Simple Clock are not offered in multi-actions.
+- Expression paths accept a JSONPath-style subset (`..`, `*`, `[-1]`, `['name']`, `[?a=="x" && b>1]`), hand-written in
+  `src/query.ts` rather than a library: no dependency to vet, and each step stays linear on hostile data. No regex
+  operator in filters (user patterns could backtrack). Multiple matches show the first. Old paths must keep working.
 
 **Simple Clock**
 - Plain text, no images (the key image is blank).

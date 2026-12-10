@@ -36,6 +36,24 @@ Each press and each poll sends a real request, so test with a harmless endpoint 
 | `{time.hour}:{pad({time.minute}, 2)}` | functions inside `{}` |
 | `{name}[0:5]`, `{name}[:-1]`, `{name}[-1]` | Python-style slice / index |
 
+#### Queries
+
+Anywhere a path goes (plain, or inside `{}`), you can select by content instead of position, JSONPath style:
+
+| Query | Selects |
+|---|---|
+| `items[-1]` | last element |
+| `items[*].name`, `obj.*` | every element / value (the first is shown) |
+| `..Value` | `Value` at any depth |
+| `['key.with dots']` | a name with special characters |
+| `items[?name=="cpu"].temp` | elements whose `name` is `cpu` |
+| `..[?SensorId=="/amdcpu/0/temperature/2"].Value` | a sensor anywhere in a LibreHardwareMonitor tree |
+| `..[?Text=="Package" && Type=="Temperature"].Value` | combined conditions |
+
+Filter operators: `==`, `!=`, `<`, `<=`, `>`, `>=`, `*=` (contains), `^=` (starts with), `$=` (ends with), `&&`, `||`,
+`!`, parentheses. `[?tags]` keeps elements that have `tags`. Text is case-sensitive; numeric text compares as a number.
+When several values match, the first (in document order) is used.
+
 Functions: `round(x, digits)`, `fixed(x, digits=1)` (always shows the decimals, e.g. `5` -> `5.0`), `floor`, `ceil`, `abs`, `min`, `max`, `pad(x, width, char)`.
 `\n` in the Expression, Prefix and Suffix fields makes a new line (e.g. `{cpu.name}\n{cpu.temp}°C`).
 

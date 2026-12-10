@@ -159,7 +159,7 @@
       <details class="topic">
         <summary>State rules</summary>
         <div class="content">
-          <p>The <b>Expression</b> reads a value from the status JSON (same syntax as the Webhook action, e.g. <code>data.power</code>). Leave it empty to use the whole response text, such as a plain <code>on</code> or <code>off</code>.</p>
+          <p>The <b>Expression</b> reads a value from the status JSON (same syntax as the Webhook action, e.g. <code>data.power</code> or <code>devices[?name=="lamp"].on</code>). Leave it empty to use the whole response text, such as a plain <code>on</code> or <code>off</code>.</p>
           <table>
             <tr><td><b>On when equals</b> empty</td><td><code>true</code>, <code>on</code>, <code>1</code>, <code>yes</code> (any case) = on. Anything else = off.</td></tr>
             <tr><td><b>On when equals</b> set</td><td>Only that exact value (any case) = on. Everything else = off. The defaults no longer apply.</td></tr>

@@ -31,6 +31,26 @@ describe("long inputs stay fast", () => {
   });
 });
 
+describe("queries on big or deep responses stay fast", () => {
+  // About as much as fits in the 1 MiB response limit.
+  const wide = { a: Array.from({ length: 50_000 }, (_, i) => ({ n: i, c: [{ n: i }] })) };
+  let deep: unknown = { n: "bottom" };
+  for (let i = 0; i < 100_000; i++) deep = { c: deep };
+
+  it("repeated recursive descent visits each node once per step", () => {
+    expect(timed(() => evaluate("..[?n > 1e9]..[?n > 1e9]..[?n > 1e9]..n", wide))).toBeLessThan(FAST_MS);
+    expect(timed(() => evaluate("..c..c..c..c..c..n", wide))).toBeLessThan(FAST_MS);
+  });
+  it("deep nesting doesn't overflow the stack", () => {
+    expect(evaluate("..n", deep)).toBe("bottom");
+    expect(timed(() => evaluate("..c..c..c..n", deep))).toBeLessThan(FAST_MS);
+  });
+  it("long numeric text in a filter", () => {
+    const v = "1".repeat(1_000_000) + "x";
+    expect(timed(() => evaluate("a[?v > 1].v", { a: [{ v }] }))).toBeLessThan(FAST_MS);
+  });
+});
+
 describe("numbers too large to round", () => {
   it("are left as they are", () => {
     expect(evaluate("=round(1e21, 2)", {})).toBe("1e+21");

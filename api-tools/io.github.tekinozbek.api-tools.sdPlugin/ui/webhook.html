@@ -136,6 +136,17 @@
             <tr><td><code>={t}[0:2] * 60</code></td><td>numeric text converts automatically</td></tr>
           </table>
 
+          <div class="sub">Queries</div>
+          <p>Anywhere a path goes, select by content instead of position:</p>
+          <table>
+            <tr><td><code>items[-1]</code></td><td>last element</td></tr>
+            <tr><td><code>..Value</code></td><td><code>Value</code> at any depth</td></tr>
+            <tr><td><code>items[?name=="cpu"].temp</code></td><td>the element whose <code>name</code> is <code>cpu</code></td></tr>
+            <tr><td><code>..[?SensorId=="/amdcpu/0/temperature/2"].Value</code></td><td>a sensor anywhere in the tree</td></tr>
+            <tr><td><code>..[?Text=="Package" &amp;&amp; Type=="Temperature"].Value</code></td><td>combined conditions</td></tr>
+          </table>
+          <p>Operators: <code>== != &lt; &lt;= &gt; &gt;=</code>, <code>*=</code> contains, <code>^=</code> starts with, <code>$=</code> ends with, <code>&amp;&amp; || !</code> and <code>( )</code>. Also <code>[*]</code>, <code>['odd.name']</code>. If several values match, the first is used.</p>
+
           <div class="sub">Functions</div>
           <div class="chips">
             <code>round(x, digits)</code> <code>fixed(x, digits)</code> <code>floor(x)</code> <code>ceil(x)</code>
