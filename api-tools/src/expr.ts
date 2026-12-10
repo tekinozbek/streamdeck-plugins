@@ -115,6 +115,9 @@ const FUNCS: Record<string, (...a: Val[]) => Val> = {
   },
 };
 
+/** Line breaks count as spaces inside expressions, so a long one can be split over lines. */
+const isSpace = (c: string | undefined) => c === " " || c === "\t" || c === "\n" || c === "\r";
+
 /** Index of the "}" that ends a {path} starting at `from`, skipping quoted text (filters may quote "}"). */
 function closingBrace(s: string, from: number): number {
   let quote = "";
@@ -140,7 +143,7 @@ class Parser {
     return v;
   }
 
-  private ws() { while (this.s[this.i] === " " || this.s[this.i] === "\t") this.i++; }
+  private ws() { while (isSpace(this.s[this.i])) this.i++; }
   private peek() { this.ws(); return this.s[this.i]; }
   private expect(c: string) {
     if (this.peek() !== c) throw new Error(`Expected "${c}" at ${this.i}`);

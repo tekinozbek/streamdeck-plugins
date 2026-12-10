@@ -82,7 +82,7 @@ class QueryParser {
   private fail(what: string): never {
     throw new Error(`${what} at ${this.i} in query`);
   }
-  private ws() { while (this.s[this.i] === " " || this.s[this.i] === "\t") this.i++; }
+  private ws() { while (/^[ \t\r\n]$/.test(this.s[this.i] ?? "")) this.i++; }
   private eat(t: string): boolean {
     if (this.s.startsWith(t, this.i)) {
       this.i += t.length;

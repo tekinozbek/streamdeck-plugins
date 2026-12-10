@@ -105,7 +105,8 @@
 
   <div class="section"><h3>Display</h3></div>
   <sdpi-item label="Expression">
-    <sdpi-textfield setting="jsonPath" placeholder="{time.hour}:{pad({time.minute}, 2)}"></sdpi-textfield>
+    <sdpi-textarea setting="jsonPath" rows="4" data-mono
+      data-placeholder="e.g. {time.hour}:{pad({time.minute}, 2)}&#10;or ..[?name==&quot;cpu&quot;].temp&#10;A new line here is a new line on the key."></sdpi-textarea>
   </sdpi-item>
   <sdpi-item label="Prefix">
     <sdpi-textfield setting="prefix" placeholder="CPU\n"></sdpi-textfield>
@@ -167,7 +168,7 @@
         <div class="content">
           <ul>
             <li>The key shows <b>Prefix</b> + the <b>Expression</b> result + <b>Suffix</b>.</li>
-            <li><code>\n</code> = new line, in Expression, Prefix and Suffix (e.g. <code>{name}\n{temp}°C</code>).</li>
+            <li>A new line in the Expression, or <code>\n</code> in Expression, Prefix and Suffix, is a new line on the key (e.g. <code>{name}\n{temp}°C</code>).</li>
           </ul>
         </div>
       </details>
@@ -251,6 +252,12 @@
         await el.updateComplete;
         const ta = el.shadowRoot && el.shadowRoot.querySelector("textarea");
         if (ta) ta.placeholder = el.dataset.placeholder;
+      });
+      // Expressions are code-like, so show them in a monospace font (the textarea lives in a shadow root).
+      document.querySelectorAll("sdpi-textarea[data-mono]").forEach(async (el) => {
+        await el.updateComplete;
+        const ta = el.shadowRoot && el.shadowRoot.querySelector("textarea");
+        if (ta) ta.style.fontFamily = getComputedStyle(document.documentElement).getPropertyValue("--mono");
       });
     });
   </script>

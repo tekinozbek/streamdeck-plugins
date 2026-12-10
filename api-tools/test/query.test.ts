@@ -156,3 +156,12 @@ describe("query: syntax", () => {
     expect(() => query(data, q)).toThrow(msg);
   });
 });
+
+describe("multi-line expressions", () => {
+  it("keeps line breaks in templates and allows them inside expressions", () => {
+    expect(evaluate('{..[?SensorId=="/amdcpu/0/load/0"].Value}\n{..[?SensorId=="/amdcpu/0/temperature/2"].Value}', lhm))
+      .toBe("1.3 %\n45.6 °C");
+    expect(evaluate("=fixed(\n  {items[0].n} +\n  {items[1].n},\n  1\n)", data)).toBe("6.0");
+    expect(query(data, 'items[?name == "b"\n  && n > 1].name')).toBe("b");
+  });
+});
