@@ -55,7 +55,9 @@ Filter operators: `==`, `!=`, `<`, `<=`, `>`, `>=`, `*=` (contains), `^=` (start
 When several values match, the first (in document order) is used.
 
 Functions: `round(x, digits)`, `fixed(x, digits=1)` (always shows the decimals, e.g. `5` -> `5.0`), `floor`, `ceil`, `abs`, `min`, `max`, `pad(x, width, char)`.
-`\n` in the Expression, Prefix and Suffix fields makes a new line (e.g. `{cpu.name}\n{cpu.temp}°C`).
+A line break in the Expression box, or `\n` in the Expression, Prefix and Suffix fields, makes a new line on the key
+(e.g. `{cpu.name}\n{cpu.temp}°C`). Inside `{…}` and after `=`, a line break counts as a space, so long expressions can be
+split over lines.
 
 ### Icon (from JSON)
 

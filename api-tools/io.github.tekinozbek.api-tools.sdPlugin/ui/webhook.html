@@ -138,15 +138,17 @@
           </table>
 
           <div class="sub">Queries</div>
-          <p>Anywhere a path goes, select by content instead of position:</p>
+          <p>Anywhere a path goes (alone or inside <code>{}</code>), pick values by content instead of position, so they still work when the order changes. Old paths keep working; a plain path is just a simple query.</p>
           <table>
             <tr><td><code>items[-1]</code></td><td>last element</td></tr>
             <tr><td><code>..Value</code></td><td><code>Value</code> at any depth</td></tr>
             <tr><td><code>items[?name=="cpu"].temp</code></td><td>the element whose <code>name</code> is <code>cpu</code></td></tr>
             <tr><td><code>..[?SensorId=="/amdcpu/0/temperature/2"].Value</code></td><td>a sensor anywhere in the tree</td></tr>
             <tr><td><code>..[?Text=="Package" &amp;&amp; Type=="Temperature"].Value</code></td><td>combined conditions</td></tr>
+            <tr><td><code>..[?Text*="NVIDIA"]..[?Text=="Load"]</code></td><td>narrow down step by step</td></tr>
+            <tr><td><code>items[?tags]</code></td><td>elements that have <code>tags</code></td></tr>
           </table>
-          <p>Operators: <code>== != &lt; &lt;= &gt; &gt;=</code>, <code>*=</code> contains, <code>^=</code> starts with, <code>$=</code> ends with, <code>&amp;&amp; || !</code> and <code>( )</code>. Also <code>[*]</code>, <code>['odd.name']</code>. If several values match, the first is used.</p>
+          <p>Operators: <code>== != &lt; &lt;= &gt; &gt;=</code>, <code>*=</code> contains, <code>^=</code> starts with, <code>$=</code> ends with, <code>&amp;&amp; || !</code> and <code>( )</code>. Also <code>[*]</code>, <code>['odd.name']</code>. Text matching is case-sensitive; numeric text compares as a number. If several values match, the first is used.</p>
 
           <div class="sub">Functions</div>
           <div class="chips">
@@ -157,7 +159,8 @@
 
           <div class="sub">Rules</div>
           <ul>
-            <li>Text with no <code>{}</code> and no leading <code>=</code> is read as a path. Use <code>{…}</code> for literal text.</li>
+            <li>Text with no <code>{}</code> and no leading <code>=</code> is read as a path or query. Use <code>{…}</code> for literal text.</li>
+            <li>Long expressions can be split over lines: inside <code>{…}</code> and after <code>=</code> a line break counts as a space.</li>
             <li><code>+</code> adds numeric-looking text (<code>"1"+"2"</code> = 3). Join with <code>{a}{b}</code> instead.</li>
           </ul>
         </div>
